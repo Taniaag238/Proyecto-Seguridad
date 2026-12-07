@@ -1,0 +1,9 @@
+"""Configuración inicial; ajustar durante la implementación."""
+APP_NAME = "ARCANA"
+DEFAULT_PORT = 5000
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_SYMMETRIC = "Camellia"
+DEFAULT_ASYMMETRIC = "RSA"
+RSA_KEY_BITS = 3072
+MAX_FILE_BYTES = 50 * 1024 * 1024
+SOCKET_TIMEOUT = 120

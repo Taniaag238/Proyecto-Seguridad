@@ -1,0 +1,30 @@
+QWidget { background: #101c2b; color: #e2e8f0; font-family: "Segoe UI", sans-serif; font-size: 15px; }
+QFrame#sidebar { background: #182a3c; border: 1px solid #30475c; border-radius: 14px; }
+QFrame#sidebar QLabel { background: transparent; }
+QLabel#brand { color: #67dcd0; font-size: 28px; font-weight: 700; }
+QLabel#muted { color: #a9bed0; font-size: 14px; }
+QLabel#info { background: #1c3548; border: 1px solid #365b70; border-radius: 8px; padding: 10px; color: #b9dbe4; }
+QListWidget#navigation { background: transparent; border: none; outline: none; }
+QListWidget#navigation::item { padding: 14px 12px; border-radius: 8px; }
+QListWidget#navigation::item:hover { background: #203149; }
+QListWidget#navigation::item:selected { background: #224e59; color: #a4f5e8; }
+QLineEdit, QSpinBox, QComboBox, QPlainTextEdit { background: #1a2b3e; border: 1px solid #405a70; border-radius: 8px; padding: 9px; selection-background-color: #23665e; }
+QLineEdit:focus, QSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus { border: 1px solid #67dcd0; }
+QPlainTextEdit[readOnly="true"] { background: #122233; font-family: Consolas, monospace; font-size: 14px; }
+QComboBox QAbstractItemView { background: #18263b; color: #e2e8f0; selection-background-color: #23665e; }
+QPushButton { background: #29435b; border: 1px solid #46647d; border-radius: 8px; padding: 10px 14px; font-weight: 600; }
+QPushButton:hover { background: #304761; }
+QPushButton:pressed { background: #18283c; }
+QPushButton#primary { background: #67dcd0; color: #092c35; border: 1px solid #67dcd0; }
+QPushButton#primary:hover { background: #91eee3; }
+QPushButton#primary:pressed { background: #4bc4ba; }
+QPushButton:disabled, QPushButton#primary:disabled { background: #202b3c; color: #8492a6; border: 1px solid #344155; }
+QLineEdit:disabled, QPlainTextEdit:disabled { color: #8190a5; background: #111a29; }
+QRadioButton { spacing: 8px; padding: 3px; }
+QScrollBar:vertical { background: #122233; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: #41536d; border-radius: 4px; min-height: 24px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+
+QListWidget#navigation::item:selected { border-left: 3px solid #67dcd0; }
+QToolTip { background: #29435b; color: #f1f5f9; border: 1px solid #67dcd0; padding: 6px; }
+QLabel#brand { font-weight: 700; }
