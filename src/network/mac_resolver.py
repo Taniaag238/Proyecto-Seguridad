@@ -1,4 +1,4 @@
-"""Obtención de la MAC de la contraparte (misma red local, vía tabla ARP/vecinos)."""
+# REF-044
 import ipaddress
 import re
 import socket
@@ -8,8 +8,8 @@ import uuid
 
 from src.utils.exceptions import MacResolutionError
 
-_MAC_RE = re.compile(r"(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}")
-_INVALID = {"00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF"}
+CT_013 = re.compile(r"(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}")
+CT_014 = {"00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF"}
 
 
 def normalize_mac(raw: str) -> str:
@@ -17,21 +17,21 @@ def normalize_mac(raw: str) -> str:
 
 
 def parse_neighbor_output(output: str, ip: str) -> str | None:
-    """Busca la MAC de `ip` en la salida de `arp -a`, `arp -n` o `ip neigh`."""
+    # REF-045
     for line in output.splitlines():
         if ip in line.split():
-            match = _MAC_RE.search(line)
-            if match and normalize_mac(match.group()) not in _INVALID:
+            match = CT_013.search(line)
+            if match and normalize_mac(match.group()) not in CT_014:
                 return normalize_mac(match.group())
     return None
 
 
-def _local_mac() -> str:
+def fn_005() -> str:
     node = f"{uuid.getnode():012X}"
     return ":".join(node[i : i + 2] for i in range(0, 12, 2))
 
 
-def _is_local(addr: ipaddress._BaseAddress) -> bool:
+def fn_006(addr: ipaddress._BaseAddress) -> bool:
     if addr.is_loopback:
         return True
     try:
@@ -40,7 +40,7 @@ def _is_local(addr: ipaddress._BaseAddress) -> bool:
         return False
 
 
-def _run(cmd: list[str], timeout: float) -> str:
+def fn_007(cmd: list[str], timeout: float) -> str:
     try:
         return subprocess.run(
             cmd, capture_output=True, text=True, timeout=timeout, check=False
@@ -50,7 +50,7 @@ def _run(cmd: list[str], timeout: float) -> str:
 
 
 def resolve_mac(ip: str, timeout: float = 3.0) -> str:
-    """Devuelve la MAC en formato AA:BB:CC:DD:EE:FF o lanza MacResolutionError."""
+    # REF-046
     try:
         addr = ipaddress.ip_address(ip.strip())
     except ValueError as exc:
@@ -58,19 +58,19 @@ def resolve_mac(ip: str, timeout: float = 3.0) -> str:
     if addr.version != 4:
         raise MacResolutionError("Solo se admite IPv4")
     ip = str(addr)
-    if _is_local(addr):
-        return _local_mac()
+    if fn_006(addr):
+        return fn_005()
 
-    windows = sys.platform.startswith("win")
-    # Un ping llena la tabla ARP; su resultado no importa.
-    _run(["ping", "-n", "1", "-w", "1000", ip] if windows else ["ping", "-c", "1", "-W", "1", ip], timeout)
-    commands = (
+    v_024 = sys.platform.startswith("win")
+    # REF-047
+    fn_007(["ping", "-n", "1", "-w", "1000", ip] if v_024 else ["ping", "-c", "1", "-W", "1", ip], timeout)
+    v_025 = (
         [["arp", "-a", ip]]
-        if windows
+        if v_024
         else [["ip", "neigh", "show", ip], ["arp", "-n", ip]]
     )
-    for cmd in commands:
-        mac = parse_neighbor_output(_run(cmd, timeout), ip)
+    for cmd in v_025:
+        mac = parse_neighbor_output(fn_007(cmd, timeout), ip)
         if mac:
             return mac
     raise MacResolutionError(

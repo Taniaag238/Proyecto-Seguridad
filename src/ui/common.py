@@ -1,4 +1,4 @@
-"""Utilidades compartidas por las páginas de la interfaz."""
+# REF-069
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal, QSize, Qt
@@ -11,7 +11,7 @@ HEADING = "font-size: 30px; font-weight: 700; color: #f1f5f9;"
 
 
 class Worker(QThread):
-    """Ejecuta una función bloqueante fuera del hilo de la interfaz."""
+    # REF-070
 
     succeeded = Signal(object)
     failed = Signal(str)
@@ -25,18 +25,19 @@ class Worker(QThread):
             self.succeeded.emit(self._fn())
         except ArcanaError as exc:
             self.failed.emit(str(exc))
-        except Exception as exc:  # noqa: BLE001 - se informa al usuario sin cerrar la app
+        # REF-071
+        except Exception as exc:  # noqa: BLE001
             self.failed.emit(f"Error inesperado: {exc}")
 
 
 def set_status(label: QLabel, text: str, ok: bool | None, size: int | None = None) -> None:
-    """ok=True verde, ok=False rojo, ok=None neutro."""
-    color = {True: "#65e0b4", False: "#ff9b9b", None: ""}[ok]
-    style = f"color: {color}; font-weight: bold;" if color else ""
+    # REF-072
+    v_040 = {True: "#65e0b4", False: "#ff9b9b", None: ""}[ok]
+    v_041 = f"color: {v_040}; font-weight: bold;" if v_040 else ""
     if size:
-        style += f" font-size: {size}px;"
+        v_041 += f" font-size: {size}px;"
     label.setTextFormat(Qt.TextFormat.PlainText)
-    label.setStyleSheet(style + (" background: #173a35; border: 1px solid #397d68; border-radius: 9px; padding: 12px;" if ok is True else " background: #382b38; border: 1px solid #80505b; border-radius: 9px; padding: 12px;" if ok is False else " padding: 8px;"))
+    label.setStyleSheet(v_041 + (" background: #173a35; border: 1px solid #397d68; border-radius: 9px; padding: 12px;" if ok is True else " background: #382b38; border: 1px solid #80505b; border-radius: 9px; padding: 12px;" if ok is False else " padding: 8px;"))
     label.setWordWrap(True)
     label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
     label.setText(text)

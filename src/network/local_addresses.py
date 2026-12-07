@@ -1,4 +1,4 @@
-"""Selección orientativa de IPv4 para conexiones locales."""
+# REF-042
 import ipaddress
 import socket
 
@@ -14,7 +14,8 @@ def usable_ip(value):
 def recommended_ip():
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-            sock.connect(('8.8.8.8', 80))  # consulta la ruta, sin enviar datos
+            # REF-043
+            sock.connect(('8.8.8.8', 80))
             ip = sock.getsockname()[0]
             return ip if usable_ip(ip) else ''
     except OSError:
@@ -22,12 +23,12 @@ def recommended_ip():
 
 
 def local_ips():
-    ips = []
-    primary = recommended_ip()
-    if primary:
-        ips.append(primary)
+    v_022 = []
+    v_023 = recommended_ip()
+    if v_023:
+        v_022.append(v_023)
     try:
-        ips.extend(ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if usable_ip(ip))
+        v_022.extend(ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if usable_ip(ip))
     except OSError:
         pass
-    return list(dict.fromkeys(ips))
+    return list(dict.fromkeys(v_022))

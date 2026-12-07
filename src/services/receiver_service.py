@@ -1,4 +1,4 @@
-"""Flujo del receptor: validaciones, descifrado y entrega del archivo."""
+# REF-061
 from pathlib import Path
 
 from src.crypto import ASYMMETRIC, SYMMETRIC
@@ -21,21 +21,21 @@ class ReceiverService:
         return public_pem(self.private_keys[asym_id].public_key())
 
     def handle_packet(self, packet: TransferPacket) -> tuple[bool, str]:
-        """Orden: Blake2, SHA-512, password, mensaje, SHA-384, autenticación. Ante cualquier fallo se elimina todo."""
-        pending = None
+        # REF-062
+        v_036 = None
         try:
-            pending = file_service.write_pending(self.inbox, packet.encrypted_message)
+            v_036 = file_service.write_pending(self.inbox, packet.encrypted_message)
             validation_service.validate_blake2(packet)
             validation_service.validate_sha512(packet)
             password = ASYMMETRIC[packet.asym_alg].decrypt_password(
                 packet.encrypted_password, self.private_keys[packet.asym_alg]
             )
-            plaintext = SYMMETRIC[packet.sym_alg].decrypt(pending.read_bytes(), password)
-            validation_service.validate_sha384(packet, plaintext)
+            v_037 = SYMMETRIC[packet.sym_alg].decrypt(v_036.read_bytes(), password)
+            validation_service.validate_sha384(packet, v_037)
             validate_metadata(packet, password)
-            saved = file_service.save_received(self.inbox, packet.filename, plaintext)
-            return True, f"Sistema listo: integridad verificada. Archivo guardado como {saved.name}"
+            v_038 = file_service.save_received(self.inbox, packet.filename, v_037)
+            return True, f"Sistema listo: integridad verificada. Archivo guardado como {v_038.name}"
         except ArcanaError as exc:
             return False, f"{exc}. Mensaje eliminado."
         finally:
-            file_service.delete_file(pending)
+            file_service.delete_file(v_036)

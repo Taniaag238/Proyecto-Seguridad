@@ -1,5 +1,5 @@
 from src.ui.common import button_icon
-"""Enviar: captura de mensaje o archivo, cifrado y envío."""
+# REF-084
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QProgressBar, QVBoxLayout, QSizePolicy, QLayout, QWidget,
 )
@@ -107,6 +107,7 @@ class SenderPage(QWidget):
             self._file_path = path
             self.file_label.setText(path)
 
+    # REF-085
     def _send(self):
         try:
             if self.mode_text.isChecked():
@@ -157,7 +158,8 @@ class SenderPage(QWidget):
         else:
             summary = f"TRANSFERENCIA RECHAZADA\n{message}"
         set_status(self.status, summary, ok, size=16)
-        self.tamper.setCurrentIndex(0)  # evita enviar alterado por descuido
+        # REF-086
+        self.tamper.setCurrentIndex(0)
         self.send_button.setEnabled(self._peer is not None)
 
     def _on_failed(self, message: str):

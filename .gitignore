@@ -17,3 +17,8 @@ dist/
 /received/
 /temp/
 /logs/
+
+# Documentacion tecnica de acceso restringido
+/docs/entregables/REFERENCIAS_CODIGO.md
+
+/ARCANA.spec

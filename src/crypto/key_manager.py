@@ -1,4 +1,4 @@
-"""Generación y serialización de llaves; password de sesión y derivación de llaves."""
+# REF-022
 import os
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -8,18 +8,18 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from src.utils.config import RSA_KEY_BITS
 from src.utils.exceptions import KeyFormatError
 
-PASSWORD_BYTES = 32
+CT_010 = 32
 
 
 def generate_password() -> bytes:
-    """Password de sesión aleatorio (CSPRNG)."""
-    return os.urandom(PASSWORD_BYTES)
+    # REF-023
+    return os.urandom(CT_010)
 
 
 def derive_keys(password: bytes, info: bytes) -> tuple[bytes, bytes]:
-    """Deriva dos llaves independientes de 32 bytes (cifrado, autenticación)."""
-    okm = HKDF(algorithm=hashes.SHA256(), length=64, salt=None, info=info).derive(password)
-    return okm[:32], okm[32:]
+    # REF-024
+    v_016 = HKDF(algorithm=hashes.SHA256(), length=64, salt=None, info=info).derive(password)
+    return v_016[:32], v_016[32:]
 
 
 def generate_rsa_keypair(bits: int = RSA_KEY_BITS):
@@ -44,6 +44,7 @@ def private_pem(private_key) -> bytes:
     )
 
 
+# REF-025
 def load_public_key(pem: bytes):
     try:
         key = serialization.load_pem_public_key(pem)
@@ -54,6 +55,7 @@ def load_public_key(pem: bytes):
     return key
 
 
+# REF-026
 def load_private_key(pem: bytes):
     try:
         return serialization.load_pem_private_key(pem, password=None)
@@ -61,7 +63,8 @@ def load_private_key(pem: bytes):
         raise KeyFormatError("Llave privada inválida") from exc
 
 
+# REF-027
 def fingerprint(public_key):
     import hashlib
-    der = public_key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
-    return hashlib.sha256(der).hexdigest()
+    v_017 = public_key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    return hashlib.sha256(v_017).hexdigest()

@@ -1,4 +1,4 @@
-"""Validaciones de integridad del receptor. Cada una lanza IntegrityError si falla."""
+# REF-067
 from src.crypto import hash_service as h
 from src.models.packet import TransferPacket
 from src.utils.exceptions import IntegrityError

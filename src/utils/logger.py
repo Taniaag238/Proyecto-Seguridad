@@ -1,1 +1,1 @@
-"""Módulo logger. Pendiente de implementación."""
+# REF-098

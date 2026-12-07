@@ -3,6 +3,7 @@ from src.ui.main_window import MainWindow
 import sys
 
 
+# REF-002
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName("ARCANA")

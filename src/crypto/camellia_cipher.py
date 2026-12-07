@@ -1,8 +1,4 @@
-"""Camellia-256 en modo CBC + HMAC-SHA256 (cifrar y luego autenticar).
-
-Formato: IV(16) || ciphertext || tag(32). Llaves de cifrado y MAC independientes,
-derivadas del password de sesión.
-"""
+# REF-010
 import hmac as _hmac
 import os
 
@@ -10,47 +6,52 @@ from cryptography.hazmat.primitives import hashes, padding
 from cryptography.hazmat.primitives import hmac as crypto_hmac
 from cryptography.hazmat.primitives.ciphers import Cipher, modes
 
-try:  # cryptography >= 48 mueve Camellia a "decrepit"
+# REF-011
+try:
     from cryptography.hazmat.decrepit.ciphers.algorithms import Camellia
-except ImportError:  # versiones anteriores
+# REF-012
+except ImportError:
     from cryptography.hazmat.primitives.ciphers.algorithms import Camellia
 
 from src.crypto.key_manager import derive_keys
 from src.utils.exceptions import DecryptionError, IntegrityError
 
-_INFO = b"Arcana/camellia-256-cbc-hmac-sha256"
-_IV = 16
-_TAG = 32
+CT_003 = b"Arcana/camellia-256-cbc-hmac-sha256"
+CT_004 = 16
+CT_005 = 32
 
 
-def _tag(mac_key: bytes, data: bytes) -> bytes:
+# REF-013
+def fn_001(mac_key: bytes, data: bytes) -> bytes:
     h = crypto_hmac.HMAC(mac_key, hashes.SHA256())
     h.update(data)
     return h.finalize()
 
 
+# REF-014
 def encrypt(plaintext: bytes, password: bytes) -> bytes:
-    enc_key, mac_key = derive_keys(password, _INFO)
-    iv = os.urandom(_IV)
+    v_002, v_003 = derive_keys(password, CT_003)
+    iv = os.urandom(CT_004)
     padder = padding.PKCS7(128).padder()
-    padded = padder.update(plaintext) + padder.finalize()
-    enc = Cipher(Camellia(enc_key), modes.CBC(iv)).encryptor()
-    body = iv + enc.update(padded) + enc.finalize()
-    return body + _tag(mac_key, body)
+    v_004 = padder.update(plaintext) + padder.finalize()
+    enc = Cipher(Camellia(v_002), modes.CBC(iv)).encryptor()
+    v_005 = iv + enc.update(v_004) + enc.finalize()
+    return v_005 + fn_001(v_003, v_005)
 
 
+# REF-015
 def decrypt(blob: bytes, password: bytes) -> bytes:
-    if len(blob) < _IV + 16 + _TAG or (len(blob) - _IV - _TAG) % 16:
+    if len(blob) < CT_004 + 16 + CT_005 or (len(blob) - CT_004 - CT_005) % 16:
         raise DecryptionError("Formato de mensaje cifrado inválido")
-    enc_key, mac_key = derive_keys(password, _INFO)
-    body, tag = blob[:-_TAG], blob[-_TAG:]
-    if not _hmac.compare_digest(tag, _tag(mac_key, body)):
+    v_006, v_007 = derive_keys(password, CT_003)
+    v_009, tag = blob[:-CT_005], blob[-CT_005:]
+    if not _hmac.compare_digest(tag, fn_001(v_007, v_009)):
         raise IntegrityError("Etiqueta de autenticación inválida: mensaje alterado o password incorrecto")
-    iv, ct = body[:_IV], body[_IV:]
-    dec = Cipher(Camellia(enc_key), modes.CBC(iv)).decryptor()
-    padded = dec.update(ct) + dec.finalize()
+    iv, ct = v_009[:CT_004], v_009[CT_004:]
+    dec = Cipher(Camellia(v_006), modes.CBC(iv)).decryptor()
+    v_008 = dec.update(ct) + dec.finalize()
     unpadder = padding.PKCS7(128).unpadder()
     try:
-        return unpadder.update(padded) + unpadder.finalize()
+        return unpadder.update(v_008) + unpadder.finalize()
     except ValueError as exc:
         raise DecryptionError("Relleno inválido") from exc

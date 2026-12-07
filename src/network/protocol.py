@@ -1,4 +1,4 @@
-"""Tramas TCP: MAGIC(4) VERSION(1) TIPO(1) LONGITUD(4) | PAYLOAD."""
+# REF-048
 import socket
 import struct
 
@@ -10,38 +10,40 @@ VERSION = 2
 KEY_REQUEST, KEY_RESPONSE, TRANSFER, RESULT = 1, 2, 3, 4
 MAX_PAYLOAD = MAX_FILE_BYTES + 1024 * 1024
 
-_HEADER = struct.Struct(">4sBBI")
+CT_015 = struct.Struct(">4sBBI")
 
 
-def _recv_exact(sock: socket.socket, n: int, *, at_boundary: bool = False) -> bytes:
-    buf = bytearray()
-    while len(buf) < n:
-        chunk = sock.recv(min(n - len(buf), 65536))
-        if not chunk:
-            if at_boundary and not buf:
+# REF-049
+def fn_008(sock: socket.socket, n: int, *, at_boundary: bool = False) -> bytes:
+    v_026 = bytearray()
+    while len(v_026) < n:
+        v_027 = sock.recv(min(n - len(v_026), 65536))
+        if not v_027:
+            if at_boundary and not v_026:
                 raise ConnectionClosed("Conexión cerrada")
             raise ProtocolError("Conexión cerrada a mitad de una trama")
-        buf += chunk
-    return bytes(buf)
+        v_026 += v_027
+    return bytes(v_026)
 
 
 def send_frame(sock: socket.socket, msg_type: int, payload: bytes = b"") -> None:
     if len(payload) > MAX_PAYLOAD:
         raise ProtocolError("Payload demasiado grande")
-    sock.sendall(_HEADER.pack(MAGIC, VERSION, msg_type, len(payload)) + payload)
+    sock.sendall(CT_015.pack(MAGIC, VERSION, msg_type, len(payload)) + payload)
 
 
+# REF-050
 def recv_frame(sock: socket.socket) -> tuple[int, bytes]:
-    magic, version, msg_type, length = _HEADER.unpack(
-        _recv_exact(sock, _HEADER.size, at_boundary=True)
+    v_028, v_029, msg_type, v_030 = CT_015.unpack(
+        fn_008(sock, CT_015.size, at_boundary=True)
     )
-    if magic != MAGIC or version != VERSION:
+    if v_028 != MAGIC or v_029 != VERSION:
         raise ProtocolError("Trama inválida")
     if msg_type not in (KEY_REQUEST, KEY_RESPONSE, TRANSFER, RESULT):
         raise ProtocolError("Tipo de mensaje desconocido")
-    if length > MAX_PAYLOAD:
+    if v_030 > MAX_PAYLOAD:
         raise ProtocolError("Trama excede el tamaño máximo")
-    return msg_type, _recv_exact(sock, length)
+    return msg_type, fn_008(sock, v_030)
 
 
 def encode_result(ok: bool, message: str) -> bytes:

@@ -1,5 +1,5 @@
 from src.ui.common import button_icon
-"""Conexión: IP del receptor, captura de su MAC y solicitud de su llave pública."""
+# REF-073
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QSizePolicy, QLayout, QWidget,
@@ -14,7 +14,8 @@ from src.utils.config import DEFAULT_PORT
 
 class ConnectionPage(QWidget):
     peer_invalidated = Signal()
-    peer_ready = Signal(object, object)  # (PeerInfo, SenderService)
+    # REF-074
+    peer_ready = Signal(object, object)
 
     def __init__(self):
         super().__init__()
@@ -73,6 +74,7 @@ class ConnectionPage(QWidget):
         self._service = None
         self._worker = None
 
+    # REF-075
     def _connect(self):
         self.peer_invalidated.emit()
         self.confirm.setEnabled(False)
@@ -102,6 +104,7 @@ class ConnectionPage(QWidget):
         self.confirm.setEnabled(True)
         set_status(self.status, "Compara la huella con el receptor antes de confirmar.", None)
 
+    # REF-076
     def _confirm_peer(self):
         self.confirm.setEnabled(False)
         self.peer_ready.emit(self._pending_peer, self._service)

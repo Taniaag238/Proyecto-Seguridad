@@ -1,8 +1,4 @@
-"""Paquete de transferencia (formato binario, big-endian).
-
-sym(1) asym(1) name_len(2) name | sha384_original(48) sha512_encrypted(64)
-blake2_password(64) | pass_len(2) encrypted_password | msg_len(8) encrypted_message | metadata_tag(32)
-"""
+# REF-031
 import struct
 import re
 from dataclasses import dataclass
@@ -15,12 +11,12 @@ ASYM_RSA, ASYM_ECC = 1, 2
 SYM_NAMES = {SYM_CAMELLIA: "Camellia-256", SYM_AES: "AES-256"}
 ASYM_NAMES = {ASYM_RSA: "RSA", ASYM_ECC: "ECC (P-384)"}
 
-_HASH_LENGTHS = (48, 64, 64)
-_HEAD = struct.Struct(">BBH")
+CT_011 = (48, 64, 64)
+CT_012 = struct.Struct(">BBH")
 
 
 def safe_filename(name: str) -> str:
-    """Rechaza rutas y nombres incompatibles con Windows."""
+    # REF-032
     if (not name or name in (".", "..") or name != name.strip()
             or name.endswith(".") or len(name.encode("utf-8")) > 240
             or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
@@ -42,16 +38,17 @@ class TransferPacket:
 
     metadata_tag: bytes = b""
 
+    # REF-033
     def pack(self) -> bytes:
         if len(self.metadata_tag) not in (0, 32):
             raise ProtocolError("Etiqueta de autenticación inválida")
         hashes = (self.sha384_original, self.sha512_encrypted, self.blake2_password)
-        if tuple(len(h) for h in hashes) != _HASH_LENGTHS:
+        if tuple(len(h) for h in hashes) != CT_011:
             raise ProtocolError("Longitud de hash inválida")
         name = safe_filename(self.filename).encode("utf-8")
         return b"".join(
             (
-                _HEAD.pack(self.sym_alg, self.asym_alg, len(name)),
+                CT_012.pack(self.sym_alg, self.asym_alg, len(name)),
                 name,
                 *hashes,
                 struct.pack(">H", len(self.encrypted_password)),
@@ -62,29 +59,30 @@ class TransferPacket:
             )
         )
 
+    # REF-034
     @classmethod
     def unpack(cls, data: bytes) -> "TransferPacket":
-        pos = 0
+        v_018 = 0
 
-        def take(n: int) -> bytes:
-            nonlocal pos
-            if n < 0 or pos + n > len(data):
+        def fn_004(n: int) -> bytes:
+            nonlocal v_018
+            if n < 0 or v_018 + n > len(data):
                 raise ProtocolError("Paquete incompleto")
-            chunk = data[pos : pos + n]
-            pos += n
+            chunk = data[v_018 : v_018 + n]
+            v_018 += n
             return chunk
 
-        sym, asym, name_len = _HEAD.unpack(take(_HEAD.size))
+        sym, asym, name_len = CT_012.unpack(fn_004(CT_012.size))
         if sym not in (SYM_CAMELLIA, SYM_AES) or asym not in (ASYM_RSA, ASYM_ECC):
             raise ProtocolError("Algoritmo no soportado")
         try:
-            name = safe_filename(take(name_len).decode("utf-8"))
+            name = safe_filename(fn_004(name_len).decode("utf-8"))
         except UnicodeDecodeError as exc:
             raise ProtocolError("Nombre de archivo inválido") from exc
-        h384, h512, hb2 = (take(n) for n in _HASH_LENGTHS)
-        enc_pass = take(struct.unpack(">H", take(2))[0])
-        enc_msg = take(struct.unpack(">Q", take(8))[0])
-        tag = take(32) if len(data) - pos == 32 else b""
-        if pos != len(data):
+        h384, h512, hb2 = (fn_004(n) for n in CT_011)
+        v_019 = fn_004(struct.unpack(">H", fn_004(2))[0])
+        v_020 = fn_004(struct.unpack(">Q", fn_004(8))[0])
+        tag = fn_004(32) if len(data) - v_018 == 32 else b""
+        if v_018 != len(data):
             raise ProtocolError("Datos sobrantes en el paquete")
-        return cls(sym, asym, name, h384, h512, hb2, enc_pass, enc_msg, tag)
+        return cls(sym, asym, name, h384, h512, hb2, v_019, v_020, tag)

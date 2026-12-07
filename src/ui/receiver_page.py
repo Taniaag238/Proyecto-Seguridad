@@ -1,5 +1,5 @@
 from src.ui.common import button_icon
-"""Recibir: servidor TCP, validaciones y resultado."""
+# REF-080
 from pathlib import Path
 
 from PySide6.QtCore import Signal, QUrl, QTimer
@@ -18,7 +18,8 @@ from src.network.local_addresses import recommended_ip
 
 
 class ReceiverPage(QWidget):
-    _event = Signal(str, object)  # (texto, ok); se emite desde hilos del servidor
+    # REF-081
+    _event = Signal(str, object)
 
     def __init__(self, inbox="received"):
         super().__init__()
@@ -155,7 +156,7 @@ class ReceiverPage(QWidget):
         self.button.setEnabled(True)
 
     def _handle(self, service, packet):
-        """Se ejecuta en un hilo del servidor: solo emite señales hacia la interfaz."""
+        # REF-082
         self._event.emit(
             f"Paquete recibido: {packet.filename} ({len(packet.encrypted_message)} bytes cifrados, "
             f"{SYM_NAMES[packet.sym_alg]} + {ASYM_NAMES[packet.asym_alg]})",

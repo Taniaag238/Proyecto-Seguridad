@@ -1,4 +1,4 @@
-"""Flujo del emisor: conexión, cifrado, hashes y envío."""
+# REF-063
 from dataclasses import replace
 from src.crypto.authentication import metadata_tag
 
@@ -18,13 +18,14 @@ class SenderService:
         self.asym_alg = asym_alg
 
     def connect(self, host: str, port: int = DEFAULT_PORT) -> PeerInfo:
-        """Captura la MAC de la contraparte y solicita su llave pública."""
+        # REF-064
         mac = resolve_mac(host)
         pem = SenderClient(host, port).request_public_key(self.asym_alg)
         return PeerInfo(host, port, mac, load_public_key(pem))
 
+    # REF-065
     def build_packet(self, filename: str, data: bytes, peer: PeerInfo) -> TransferPacket:
-        original_hash = h.sha384(data)
+        v_039 = h.sha384(data)
         password = generate_password()
         encrypted_message = SYMMETRIC[self.sym_alg].encrypt(data, password)
         encrypted_password = ASYMMETRIC[self.asym_alg].encrypt_password(password, peer.public_key)
@@ -32,7 +33,7 @@ class SenderService:
             sym_alg=self.sym_alg,
             asym_alg=self.asym_alg,
             filename=filename,
-            sha384_original=original_hash,
+            sha384_original=v_039,
             sha512_encrypted=h.sha512(encrypted_message),
             blake2_password=h.blake2b(encrypted_password),
             encrypted_password=encrypted_password,
@@ -54,7 +55,7 @@ TAMPER_MODES = {
 
 
 def tamper_packet(packet: TransferPacket, mode: str) -> TransferPacket:
-    """Solo para demostrar la detección: cambia un bit del campo indicado."""
+    # REF-066
 
     def flip(data: bytes) -> bytes:
         out = bytearray(data)

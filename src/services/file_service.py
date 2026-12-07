@@ -1,4 +1,4 @@
-"""Lectura de mensajes/archivos y manejo de archivos recibidos."""
+# REF-056
 import os
 import uuid
 from pathlib import Path
@@ -9,15 +9,16 @@ from src.utils.exceptions import ArcanaError
 
 
 def read_file(path) -> tuple[str, bytes]:
-    """Lee un archivo de cualquier extensión. Devuelve (nombre, contenido)."""
-    p = Path(path)
-    if not p.is_file():
+    # REF-057
+    v_031 = Path(path)
+    if not v_031.is_file():
         raise ArcanaError("El archivo no existe")
-    if p.stat().st_size > MAX_FILE_BYTES:
+    if v_031.stat().st_size > MAX_FILE_BYTES:
         raise ArcanaError(f"El archivo excede el límite de {MAX_FILE_BYTES // (1024 * 1024)} MB")
-    return p.name, p.read_bytes()
+    return v_031.name, v_031.read_bytes()
 
 
+# REF-058
 def text_to_message(text: str) -> tuple[str, bytes]:
     if not text.strip():
         raise ArcanaError("El mensaje está vacío")
@@ -28,16 +29,16 @@ def text_to_message(text: str) -> tuple[str, bytes]:
 
 
 def write_pending(inbox, data: bytes) -> Path:
-    """Guarda el mensaje cifrado recibido en una carpeta temporal."""
-    folder = Path(inbox) / ".pendientes"
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{uuid.uuid4().hex}.enc"
+    # REF-059
+    v_032 = Path(inbox) / ".pendientes"
+    v_032.mkdir(parents=True, exist_ok=True)
+    v_033 = v_032 / f"{uuid.uuid4().hex}.enc"
     try:
-        path.write_bytes(data)
+        v_033.write_bytes(data)
     except OSError:
-        path.unlink(missing_ok=True)
+        v_033.unlink(missing_ok=True)
         raise
-    return path
+    return v_033
 
 
 def delete_file(path) -> None:
@@ -46,22 +47,22 @@ def delete_file(path) -> None:
 
 
 def save_received(inbox, filename: str, data: bytes) -> Path:
-    """Guarda el archivo descifrado sin sobrescribir uno existente."""
-    folder = Path(inbox)
-    folder.mkdir(parents=True, exist_ok=True)
+    # REF-060
+    v_034 = Path(inbox)
+    v_034.mkdir(parents=True, exist_ok=True)
     name = safe_filename(filename)
     stem, suffix = os.path.splitext(name)
     for n in range(1000):
-        candidate = folder / (name if n == 0 else f"{stem} ({n}){suffix}")
+        v_035 = v_034 / (name if n == 0 else f"{stem} ({n}){suffix}")
         try:
-            with candidate.open("xb") as f:
+            with v_035.open("xb") as f:
                 try:
                     f.write(data)
                 except OSError:
                     f.close()
-                    candidate.unlink(missing_ok=True)
+                    v_035.unlink(missing_ok=True)
                     raise
-            return candidate
+            return v_035
         except FileExistsError:
             continue
     raise ArcanaError("No fue posible guardar el archivo")

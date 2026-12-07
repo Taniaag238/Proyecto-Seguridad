@@ -1,4 +1,4 @@
-"""Hashes del protocolo: SHA-384 (original), SHA-512 (cifrado), BLAKE2b (password cifrado)."""
+# REF-020
 import hashlib
 import hmac
 
@@ -16,5 +16,5 @@ def blake2b(data: bytes) -> bytes:
 
 
 def verify(expected: bytes, actual: bytes) -> bool:
-    """Comparación en tiempo constante."""
+    # REF-021
     return hmac.compare_digest(expected, actual)

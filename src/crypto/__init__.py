@@ -1,4 +1,4 @@
-"""Paquete crypto: registro de algoritmos disponibles."""
+# REF-003
 from src.crypto import aes_cipher, camellia_cipher, ecc_cipher, rsa_cipher
 from src.models.packet import ASYM_ECC, ASYM_RSA, SYM_AES, SYM_CAMELLIA
 

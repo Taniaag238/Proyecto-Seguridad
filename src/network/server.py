@@ -1,4 +1,4 @@
-"""Servidor TCP del receptor: entrega su llave pública y recibe paquetes de transferencia."""
+# REF-051
 import socket
 import threading
 from typing import Callable
@@ -10,10 +10,7 @@ from src.utils.exceptions import ConnectionClosed, ProtocolError
 
 
 class ReceiverServer:
-    """
-    get_public_key(asym_id) -> bytes PEM de la llave pública solicitada.
-    on_packet(packet) -> (ok, mensaje); aquí se conecta la validación del receptor.
-    """
+    # REF-052
 
     def __init__(
         self,
@@ -36,7 +33,7 @@ class ReceiverServer:
     def start(self) -> None:
         self._sock.listen()
         self._sock.settimeout(0.5)
-        self._thread = threading.Thread(target=self._accept_loop, daemon=True)
+        self._thread = threading.Thread(target=self.mt_002, daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
@@ -45,7 +42,7 @@ class ReceiverServer:
             self._thread.join(timeout=2)
         self._sock.close()
 
-    def _accept_loop(self) -> None:
+    def mt_002(self) -> None:
         while not self._stop.is_set():
             try:
                 conn, _ = self._sock.accept()
@@ -53,21 +50,23 @@ class ReceiverServer:
                 continue
             except OSError:
                 break
-            threading.Thread(target=self._serve, args=(conn,), daemon=True).start()
+            threading.Thread(target=self.mt_003, args=(conn,), daemon=True).start()
 
-    def _serve(self, conn: socket.socket) -> None:
+    def mt_003(self, conn: socket.socket) -> None:
         with conn:
             conn.settimeout(self._timeout)
             while True:
                 try:
                     msg_type, payload = p.recv_frame(conn)
-                    self._handle(conn, msg_type, payload)
+                    self.mt_004(conn, msg_type, payload)
                 except ConnectionClosed:
                     return
                 except (ProtocolError, OSError):
-                    return  # trama inválida o timeout: se cierra sin responder detalles
+                    # REF-053
+                    return
 
-    def _handle(self, conn: socket.socket, msg_type: int, payload: bytes) -> None:
+    # REF-054
+    def mt_004(self, conn: socket.socket, msg_type: int, payload: bytes) -> None:
         if msg_type == p.KEY_REQUEST:
             if len(payload) != 1:
                 raise ProtocolError("Solicitud de llave inválida")
