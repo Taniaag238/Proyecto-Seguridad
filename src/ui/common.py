@@ -3,7 +3,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal, QSize, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QLabel, QSizePolicy
 
 from src.utils.exceptions import ArcanaError
 
@@ -37,7 +37,10 @@ def set_status(label: QLabel, text: str, ok: bool | None, size: int | None = Non
         style += f" font-size: {size}px;"
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setStyleSheet(style + (" background: #173a35; border: 1px solid #397d68; border-radius: 9px; padding: 12px;" if ok is True else " background: #382b38; border: 1px solid #80505b; border-radius: 9px; padding: 12px;" if ok is False else " padding: 8px;"))
+    label.setWordWrap(True)
+    label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
     label.setText(text)
+    label.updateGeometry()
 
 
 def describe_key(key) -> str:

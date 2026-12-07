@@ -1,6 +1,6 @@
 from PySide6.QtCore import QSize
 from src.ui.common import ui_icon
-from PySide6.QtWidgets import QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QWidget, QLabel, QVBoxLayout, QFrame
+from PySide6.QtWidgets import QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QWidget, QLabel, QVBoxLayout, QFrame, QScrollArea
 
 from src.ui.connection_page import ConnectionPage
 from src.ui.receiver_page import ReceiverPage
@@ -13,8 +13,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(ui_icon("shield"))
-        self.resize(1200, 880)
-        self.setMinimumSize(900, 740)
+        self.resize(1200, 740)
+        self.setMinimumSize(780, 480)
         from pathlib import Path
         self.setStyleSheet((Path(__file__).resolve().parents[2] / "assets/styles/dark.qss").read_text(encoding="utf-8"))
         self.connection = ConnectionPage()
@@ -54,7 +54,12 @@ class MainWindow(QMainWindow):
             menu.addItem(title)
             icons = {"Conexión": "network", "Enviar": "send", "Recibir": "receive"}
             menu.item(menu.count()-1).setIcon(ui_icon(icons[title]))
-            pages.addWidget(page)
+            scroll = QScrollArea()
+            scroll.setObjectName("pageScroll")
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidget(page)
+            pages.addWidget(scroll)
         menu.currentRowChanged.connect(pages.setCurrentIndex)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(20)

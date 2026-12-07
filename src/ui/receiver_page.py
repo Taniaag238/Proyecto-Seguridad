@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Signal, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QSizePolicy, QLayout, QWidget
 
 from src.models.packet import ASYM_NAMES, SYM_NAMES
 from src.crypto.key_manager import fingerprint
@@ -32,23 +32,28 @@ class ReceiverPage(QWidget):
         self.port.setValue(DEFAULT_PORT)
         self.ips = QLabel("Detectando dirección IP…")
         self.ips.setWordWrap(True)
+        self.ips.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.ips.setStyleSheet("color: #67DCD0; font-size: 24px; font-weight: bold;")
         self._primary_ip = ""
         self.copy_ip = QPushButton("Copiar IP")
         self.copy_ip.clicked.connect(self._copy_ip)
         self.ip_hint = QLabel()
         self.ip_hint.setWordWrap(True)
+        self.ip_hint.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.ip_hint.setObjectName("muted")
         self.button = QPushButton("Iniciar servidor")
         button_icon(self.button, "power-dark")
         self.button.setObjectName("primary")
         self.state = QLabel("Servidor detenido")
         self.state.setWordWrap(True)
+        self.state.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.state.setObjectName("info")
         self.result = QLabel("Esperando mensajes…")
         self.result.setWordWrap(True)
+        self.result.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
+        self.log.setMinimumHeight(130)
 
         form = QFormLayout()
         form.setSpacing(10)
@@ -62,6 +67,7 @@ class ReceiverPage(QWidget):
         form.addRow("IP recomendada:", ip_container)
         form.addRow("Puerto:", self.port)
         layout = QVBoxLayout(self)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         layout.setContentsMargins(8, 8, 12, 8)
         layout.setSpacing(10)
         subtitle = QLabel("Inicia el servidor y supervisa las transferencias entrantes.")
@@ -73,7 +79,8 @@ class ReceiverPage(QWidget):
         layout.addWidget(self.state)
         self.fingerprints = QPlainTextEdit()
         self.fingerprints.setReadOnly(True)
-        self.fingerprints.setMaximumHeight(100)
+        self.fingerprints.setMinimumHeight(95)
+        self.fingerprints.setMaximumHeight(130)
         self.fingerprints.setPlaceholderText("Huellas de llaves públicas al iniciar el servidor")
         layout.addWidget(self.fingerprints)
         layout.addWidget(self.result)
@@ -84,8 +91,10 @@ class ReceiverPage(QWidget):
         self._last_file = None
         self.open_file.clicked.connect(lambda: self._open_path(self._last_file))
         self.open_folder.clicked.connect(lambda: self._open_path(self._inbox))
-        layout.addWidget(self.open_file)
-        layout.addWidget(self.open_folder)
+        actions = QHBoxLayout()
+        actions.addWidget(self.open_file)
+        actions.addWidget(self.open_folder)
+        layout.addLayout(actions)
         layout.addWidget(QLabel("Registro de recepción"))
         layout.addWidget(self.log, 1)
         self.button.clicked.connect(self._toggle)

@@ -1,7 +1,7 @@
 from src.ui.common import button_icon
 """Enviar: captura de mensaje o archivo, cifrado y envío."""
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QProgressBar, QVBoxLayout, QWidget,
+    QComboBox, QFileDialog, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QProgressBar, QVBoxLayout, QSizePolicy, QLayout, QWidget,
 )
 
 from src.models.packet import SYM_AES, SYM_CAMELLIA, SYM_NAMES, ASYM_NAMES
@@ -19,17 +19,20 @@ class SenderPage(QWidget):
         title.setStyleSheet(HEADING)
         self.peer_label = QLabel("Sin conexión: primero conecta con el receptor en la pestaña Conexión.")
         self.peer_label.setWordWrap(True)
+        self.peer_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.peer_label.setObjectName("info")
         self.mode_text = QRadioButton("Escribir un mensaje")
         self.mode_file = QRadioButton("Elegir un archivo (cualquier extensión)")
         self.mode_text.setChecked(True)
         self.text = QPlainTextEdit()
+        self.text.setMinimumHeight(100)
         self.text.setMaximumHeight(125)
         self.text.setPlaceholderText("Escribe aquí el mensaje…")
         self.choose = QPushButton("Elegir archivo…")
         button_icon(self.choose, "folder")
         self.file_label = QLabel("Ningún archivo seleccionado")
         self.file_label.setWordWrap(True)
+        self.file_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.file_label.setObjectName("muted")
         self.sym = QComboBox()
         for alg in (SYM_CAMELLIA, SYM_AES):
@@ -44,14 +47,17 @@ class SenderPage(QWidget):
         self.send_button.setEnabled(False)
         self.status = QLabel("")
         self.status.setWordWrap(True)
+        self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
+        self.log.setMinimumHeight(150)
 
         form = QFormLayout()
         form.setSpacing(10)
         form.addRow("Cifrado simétrico:", self.sym)
         form.addRow("Simular alteración (demo):", self.tamper)
         layout = QVBoxLayout(self)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         layout.setContentsMargins(8, 8, 12, 8)
         layout.setSpacing(10)
         subtitle = QLabel("Protege mensajes y archivos antes de transferirlos.")

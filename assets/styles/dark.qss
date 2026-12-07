@@ -28,3 +28,7 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QListWidget#navigation::item:selected { border-left: 3px solid #67dcd0; }
 QToolTip { background: #29435b; color: #f1f5f9; border: 1px solid #67dcd0; padding: 6px; }
 QLabel#brand { font-weight: 700; }
+
+QScrollArea#pageScroll { border: none; background: #101c2b; }
+QPushButton { min-height: 20px; }
+QLineEdit, QSpinBox, QComboBox { min-height: 20px; }

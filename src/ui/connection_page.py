@@ -2,7 +2,7 @@ from src.ui.common import button_icon
 """Conexión: IP del receptor, captura de su MAC y solicitud de su llave pública."""
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QComboBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QComboBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QSizePolicy, QLayout, QWidget,
 )
 
 from src.crypto.key_manager import public_pem, fingerprint
@@ -36,12 +36,15 @@ class ConnectionPage(QWidget):
         self.confirm.clicked.connect(self._confirm_peer)
         self.fingerprint_label = QLabel("—")
         self.fingerprint_label.setWordWrap(True)
+        self.fingerprint_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.mac = QLabel("—")
         self.key_info = QLabel("—")
         self.key_pem = QPlainTextEdit()
         self.key_pem.setReadOnly(True)
+        self.key_pem.setMinimumHeight(160)
         self.status = QLabel("")
         self.status.setWordWrap(True)
+        self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
 
         form = QFormLayout()
         form.setSpacing(10)
@@ -51,6 +54,7 @@ class ConnectionPage(QWidget):
         form.addRow("MAC del receptor:", self.mac)
         form.addRow("Llave pública recibida:", self.key_info)
         layout = QVBoxLayout(self)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         layout.setContentsMargins(8, 8, 12, 8)
         layout.setSpacing(10)
         subtitle = QLabel("Configura el destino y solicita su llave pública.")
