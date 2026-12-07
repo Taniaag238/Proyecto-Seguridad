@@ -47,9 +47,7 @@ def test_packet_bad_algorithm_and_hash_length():
 
 
 def test_safe_filename_blocks_traversal():
-    assert safe_filename("../../etc/passwd") == "passwd"
-    assert safe_filename("C:\\Users\\x\\a.txt") == "a.txt"
-    for bad in ("", "..", "a/.."):
+    for bad in ("", "..", "a/..", "../../etc/passwd", "C:\\Users\\x\\a.txt", "CON.txt", "NUL.txt", "a?.pdf", "a."):
         with pytest.raises(ProtocolError):
             safe_filename(bad)
 
@@ -64,8 +62,8 @@ def test_frame_roundtrip():
 def test_frame_bad_magic_oversize_unknown_type():
     for header in (
         struct.pack(">4sBBI", b"XXXX", 1, 1, 0),
-        struct.pack(">4sBBI", p.MAGIC, 1, 1, p.MAX_PAYLOAD + 1),
-        struct.pack(">4sBBI", p.MAGIC, 1, 99, 0),
+        struct.pack(">4sBBI", p.MAGIC, p.VERSION, 1, p.MAX_PAYLOAD + 1),
+        struct.pack(">4sBBI", p.MAGIC, p.VERSION, 99, 0),
     ):
         a, b = socket.socketpair()
         with a, b:
@@ -80,7 +78,7 @@ def test_frame_closed_vs_truncated():
     with b, pytest.raises(ConnectionClosed):
         p.recv_frame(b)
     a, b = socket.socketpair()
-    a.sendall(struct.pack(">4sBBI", p.MAGIC, 1, 3, 100) + b"corto")
+    a.sendall(struct.pack(">4sBBI", p.MAGIC, p.VERSION, 3, 100) + b"corto")
     a.close()
     with b, pytest.raises(ProtocolError) as e:
         p.recv_frame(b)

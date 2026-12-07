@@ -5,7 +5,7 @@ from PySide6.QtCore import QThread, Signal, QSize, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QLabel
 
-from src.utils.exceptions import CipherLinkError
+from src.utils.exceptions import ArcanaError
 
 HEADING = "font-size: 30px; font-weight: 700; color: #f1f5f9;"
 
@@ -23,7 +23,7 @@ class Worker(QThread):
     def run(self):
         try:
             self.succeeded.emit(self._fn())
-        except CipherLinkError as exc:
+        except ArcanaError as exc:
             self.failed.emit(str(exc))
         except Exception as exc:  # noqa: BLE001 - se informa al usuario sin cerrar la app
             self.failed.emit(f"Error inesperado: {exc}")

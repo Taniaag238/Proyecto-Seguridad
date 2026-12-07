@@ -26,3 +26,10 @@ def test_invalid_pem():
 def test_derive_keys_independent():
     enc, mac = km.derive_keys(km.generate_password(), b"x")
     assert enc != mac and len(enc) == len(mac) == 32
+
+
+def test_public_fingerprint_roundtrip():
+    from src.crypto.key_manager import fingerprint, generate_ecc_keypair, public_pem, load_public_key
+    key = generate_ecc_keypair().public_key()
+    assert len(fingerprint(key)) == 64
+    assert fingerprint(key) == fingerprint(load_public_key(public_pem(key)))

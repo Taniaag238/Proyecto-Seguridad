@@ -13,18 +13,21 @@ class SenderClient:
 
     def _exchange(self, msg_type: int, payload: bytes) -> tuple[int, bytes]:
         try:
-            with socket.create_connection((self.host, self.port), timeout=self.timeout) as sock:
-                sock.settimeout(self.timeout)
+            sock = socket.create_connection((self.host, self.port), timeout=self.timeout)
+        except OSError as exc:
+            raise NetworkError(f"No se pudo conectar con {self.host}:{self.port}: {exc}") from exc
+        with sock:
+            sock.settimeout(self.timeout)
+            try:
                 p.send_frame(sock, msg_type, payload)
-                try:
-                    return p.recv_frame(sock)
-                except (OSError, ProtocolError) as exc:
-                    if msg_type == p.TRANSFER:
-                        raise NetworkError(f"Entrega sin confirmar: no se recibió la respuesta final. "
-                                           f"Comprueba el receptor antes de reenviar. Detalle: {exc}") from exc
-                    raise
-        except (OSError, ProtocolError) as exc:
-            raise NetworkError(f"Fallo de comunicación con {self.host}:{self.port}: {exc}") from exc
+            except (OSError, ProtocolError) as exc:
+                raise NetworkError(f"No se pudo completar el envío: {exc}") from exc
+            try:
+                return p.recv_frame(sock)
+            except (OSError, ProtocolError) as exc:
+                if msg_type == p.TRANSFER:
+                    raise NetworkError("Entrega sin confirmar: comprueba el receptor antes de reenviar.") from exc
+                raise NetworkError(f"No se recibió la respuesta del receptor: {exc}") from exc
 
     def request_public_key(self, asym_id: int) -> bytes:
         """Pide la llave pública del receptor (asym_id: ASYM_RSA o ASYM_ECC)."""

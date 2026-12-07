@@ -16,7 +16,7 @@ from src.utils.exceptions import DecryptionError, KeyFormatError
 _CURVE = ec.SECP384R1()
 _EPH_LEN = 97
 _NONCE = 12
-_INFO = b"CipherLink/ecies-p384-aes256gcm"
+_INFO = b"Arcana/ecies-p384-aes256gcm"
 
 
 def _key(shared: bytes) -> bytes:

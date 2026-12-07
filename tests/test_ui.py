@@ -57,7 +57,9 @@ def test_end_to_end_text_and_tamper_free_flow(app, tmp_path):
     win.connection.ip.setText("127.0.0.1")
     win.connection.port.setValue(port)
     win.connection.button.click()
-    assert wait_for(app, lambda: win.sender.send_button.isEnabled())
+    assert wait_for(app, lambda: win.connection.confirm.isEnabled())
+    win.connection.confirm.click()
+    assert win.sender.send_button.isEnabled()
     assert win.connection.mac.text() != "—"
     assert "RSA" in win.connection.key_info.text()
 
@@ -90,7 +92,9 @@ def test_tamper_from_ui_is_rejected_and_resets(app, tmp_path):
     win.connection.ip.setText("127.0.0.1")
     win.connection.port.setValue(port)
     win.connection.button.click()
-    assert wait_for(app, lambda: win.sender.send_button.isEnabled())
+    assert wait_for(app, lambda: win.connection.confirm.isEnabled())
+    win.connection.confirm.click()
+    assert win.sender.send_button.isEnabled()
 
     win.sender.text.setPlainText("mensaje que sera alterado")
     win.sender.tamper.setCurrentIndex(3)  # hash SHA-384 original

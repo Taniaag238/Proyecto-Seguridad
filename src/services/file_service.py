@@ -5,25 +5,25 @@ from pathlib import Path
 
 from src.models.packet import safe_filename
 from src.utils.config import MAX_FILE_BYTES
-from src.utils.exceptions import CipherLinkError
+from src.utils.exceptions import ArcanaError
 
 
 def read_file(path) -> tuple[str, bytes]:
     """Lee un archivo de cualquier extensión. Devuelve (nombre, contenido)."""
     p = Path(path)
     if not p.is_file():
-        raise CipherLinkError("El archivo no existe")
+        raise ArcanaError("El archivo no existe")
     if p.stat().st_size > MAX_FILE_BYTES:
-        raise CipherLinkError(f"El archivo excede el límite de {MAX_FILE_BYTES // (1024 * 1024)} MB")
+        raise ArcanaError(f"El archivo excede el límite de {MAX_FILE_BYTES // (1024 * 1024)} MB")
     return p.name, p.read_bytes()
 
 
 def text_to_message(text: str) -> tuple[str, bytes]:
     if not text.strip():
-        raise CipherLinkError("El mensaje está vacío")
+        raise ArcanaError("El mensaje está vacío")
     data = text.encode("utf-8")
     if len(data) > MAX_FILE_BYTES:
-        raise CipherLinkError("El mensaje excede el límite permitido")
+        raise ArcanaError("El mensaje excede el límite permitido")
     return "mensaje.txt", data
 
 
@@ -32,7 +32,11 @@ def write_pending(inbox, data: bytes) -> Path:
     folder = Path(inbox) / ".pendientes"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{uuid.uuid4().hex}.enc"
-    path.write_bytes(data)
+    try:
+        path.write_bytes(data)
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
     return path
 
 
@@ -51,8 +55,13 @@ def save_received(inbox, filename: str, data: bytes) -> Path:
         candidate = folder / (name if n == 0 else f"{stem} ({n}){suffix}")
         try:
             with candidate.open("xb") as f:
-                f.write(data)
+                try:
+                    f.write(data)
+                except OSError:
+                    f.close()
+                    candidate.unlink(missing_ok=True)
+                    raise
             return candidate
         except FileExistsError:
             continue
-    raise CipherLinkError("No fue posible guardar el archivo")
+    raise ArcanaError("No fue posible guardar el archivo")

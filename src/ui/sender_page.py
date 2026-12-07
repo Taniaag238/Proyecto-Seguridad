@@ -1,7 +1,7 @@
 from src.ui.common import button_icon
 """Enviar: captura de mensaje o archivo, cifrado y envío."""
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QVBoxLayout, QWidget,
+    QComboBox, QFileDialog, QFormLayout, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QProgressBar, QVBoxLayout, QWidget,
 )
 
 from src.models.packet import SYM_AES, SYM_CAMELLIA, SYM_NAMES, ASYM_NAMES
@@ -9,7 +9,7 @@ from src.network.client import SenderClient
 from src.services import file_service
 from src.services.sender_service import TAMPER_MODES, tamper_packet
 from src.ui.common import HEADING, Worker, describe_key, set_status
-from src.utils.exceptions import CipherLinkError
+from src.utils.exceptions import ArcanaError
 
 
 class SenderPage(QWidget):
@@ -60,6 +60,10 @@ class SenderPage(QWidget):
             layout.addWidget(w)
         layout.addLayout(form)
         layout.addWidget(self.send_button)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.hide()
+        layout.addWidget(self.progress)
         layout.addWidget(self.status)
         layout.addWidget(QLabel("Registro de transferencia"))
         layout.addWidget(self.log, 1)
@@ -72,6 +76,11 @@ class SenderPage(QWidget):
         self.choose.clicked.connect(self._choose_file)
         self.send_button.clicked.connect(self._send)
         self._update_mode()
+
+    def clear_peer(self):
+        self._peer = self._service = None
+        self.send_button.setEnabled(False)
+        self.peer_label.setText("Sin conexión confirmada.")
 
     def set_peer(self, peer, service):
         self._peer, self._service = peer, service
@@ -99,8 +108,8 @@ class SenderPage(QWidget):
             elif self._file_path:
                 filename, data = file_service.read_file(self._file_path)
             else:
-                raise CipherLinkError("Elige un archivo")
-        except CipherLinkError as exc:
+                raise ArcanaError("Elige un archivo")
+        except ArcanaError as exc:
             set_status(self.status, str(exc), False)
             return
 
@@ -116,6 +125,7 @@ class SenderPage(QWidget):
             return packet, len(data), ok, message, tamper
 
         self.send_button.setEnabled(False)
+        self.progress.show()
         set_status(self.status, "Cifrando y enviando…", None)
         self._worker = Worker(job)
         self._worker.succeeded.connect(self._on_done)
@@ -123,6 +133,7 @@ class SenderPage(QWidget):
         self._worker.start()
 
     def _on_done(self, result):
+        self.progress.hide()
         packet, size, ok, message, tamper = result
         note = f"ALTERACIÓN SIMULADA: {TAMPER_MODES[tamper]}\n" if tamper else ""
         self.log.appendPlainText(
@@ -141,9 +152,10 @@ class SenderPage(QWidget):
             summary = f"TRANSFERENCIA RECHAZADA\n{message}"
         set_status(self.status, summary, ok, size=16)
         self.tamper.setCurrentIndex(0)  # evita enviar alterado por descuido
-        self.send_button.setEnabled(True)
+        self.send_button.setEnabled(self._peer is not None)
 
     def _on_failed(self, message: str):
+        self.progress.hide()
         set_status(self.status, message, False)
         self.log.appendPlainText(message)
         self.tamper.setCurrentIndex(0)

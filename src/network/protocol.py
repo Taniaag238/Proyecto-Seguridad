@@ -5,8 +5,8 @@ import struct
 from src.utils.config import MAX_FILE_BYTES
 from src.utils.exceptions import ConnectionClosed, ProtocolError
 
-MAGIC = b"CLNK"
-VERSION = 1
+MAGIC = b"ARCA"
+VERSION = 2
 KEY_REQUEST, KEY_RESPONSE, TRANSFER, RESULT = 1, 2, 3, 4
 MAX_PAYLOAD = MAX_FILE_BYTES + 1024 * 1024
 

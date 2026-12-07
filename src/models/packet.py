@@ -1,9 +1,10 @@
 """Paquete de transferencia (formato binario, big-endian).
 
 sym(1) asym(1) name_len(2) name | sha384_original(48) sha512_encrypted(64)
-blake2_password(64) | pass_len(2) encrypted_password | msg_len(8) encrypted_message
+blake2_password(64) | pass_len(2) encrypted_password | msg_len(8) encrypted_message | metadata_tag(32)
 """
 import struct
+import re
 from dataclasses import dataclass
 
 from src.utils.exceptions import ProtocolError
@@ -19,9 +20,11 @@ _HEAD = struct.Struct(">BBH")
 
 
 def safe_filename(name: str) -> str:
-    """Solo el nombre base: evita rutas (path traversal) al guardar en el receptor."""
-    name = name.replace("\\", "/").split("/")[-1].strip()
-    if name in ("", ".", ".."):
+    """Rechaza rutas y nombres incompatibles con Windows."""
+    if (not name or name in (".", "..") or name != name.strip()
+            or name.endswith(".") or len(name.encode("utf-8")) > 240
+            or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+            or re.fullmatch(r'CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]', name.split('.')[0].rstrip().upper())):
         raise ProtocolError("Nombre de archivo inválido")
     return name
 
@@ -37,7 +40,11 @@ class TransferPacket:
     encrypted_password: bytes
     encrypted_message: bytes
 
+    metadata_tag: bytes = b""
+
     def pack(self) -> bytes:
+        if len(self.metadata_tag) not in (0, 32):
+            raise ProtocolError("Etiqueta de autenticación inválida")
         hashes = (self.sha384_original, self.sha512_encrypted, self.blake2_password)
         if tuple(len(h) for h in hashes) != _HASH_LENGTHS:
             raise ProtocolError("Longitud de hash inválida")
@@ -51,6 +58,7 @@ class TransferPacket:
                 self.encrypted_password,
                 struct.pack(">Q", len(self.encrypted_message)),
                 self.encrypted_message,
+                self.metadata_tag,
             )
         )
 
@@ -76,6 +84,7 @@ class TransferPacket:
         h384, h512, hb2 = (take(n) for n in _HASH_LENGTHS)
         enc_pass = take(struct.unpack(">H", take(2))[0])
         enc_msg = take(struct.unpack(">Q", take(8))[0])
+        tag = take(32) if len(data) - pos == 32 else b""
         if pos != len(data):
             raise ProtocolError("Datos sobrantes en el paquete")
-        return cls(sym, asym, name, h384, h512, hb2, enc_pass, enc_msg)
+        return cls(sym, asym, name, h384, h512, hb2, enc_pass, enc_msg, tag)

@@ -1,5 +1,6 @@
 """Flujo del emisor: conexión, cifrado, hashes y envío."""
 from dataclasses import replace
+from src.crypto.authentication import metadata_tag
 
 from src.crypto import ASYMMETRIC, SYMMETRIC
 from src.crypto import hash_service as h
@@ -23,19 +24,22 @@ class SenderService:
         return PeerInfo(host, port, mac, load_public_key(pem))
 
     def build_packet(self, filename: str, data: bytes, peer: PeerInfo) -> TransferPacket:
+        original_hash = h.sha384(data)
         password = generate_password()
         encrypted_message = SYMMETRIC[self.sym_alg].encrypt(data, password)
         encrypted_password = ASYMMETRIC[self.asym_alg].encrypt_password(password, peer.public_key)
-        return TransferPacket(
+        packet = TransferPacket(
             sym_alg=self.sym_alg,
             asym_alg=self.asym_alg,
             filename=filename,
-            sha384_original=h.sha384(data),
+            sha384_original=original_hash,
             sha512_encrypted=h.sha512(encrypted_message),
             blake2_password=h.blake2b(encrypted_password),
             encrypted_password=encrypted_password,
             encrypted_message=encrypted_message,
         )
+
+        return replace(packet, metadata_tag=metadata_tag(packet, password))
 
     def send(self, peer: PeerInfo, filename: str, data: bytes) -> tuple[bool, str]:
         packet = self.build_packet(filename, data, peer)

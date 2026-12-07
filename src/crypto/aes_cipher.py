@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from src.crypto.key_manager import derive_keys
 from src.utils.exceptions import DecryptionError, IntegrityError
 
-_INFO = b"CipherLink/aes-256-gcm"
+_INFO = b"Arcana/aes-256-gcm"
 _NONCE = 12
 
 

@@ -21,6 +21,7 @@ class MainWindow(QMainWindow):
         self.sender = SenderPage()
         self.receiver = ReceiverPage(inbox)
         self.connection.peer_ready.connect(self.sender.set_peer)
+        self.connection.peer_invalidated.connect(self.sender.clear_peer)
 
         central = QWidget()
         layout = QHBoxLayout(central)

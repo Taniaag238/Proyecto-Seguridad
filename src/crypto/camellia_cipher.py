@@ -18,7 +18,7 @@ except ImportError:  # versiones anteriores
 from src.crypto.key_manager import derive_keys
 from src.utils.exceptions import DecryptionError, IntegrityError
 
-_INFO = b"CipherLink/camellia-256-cbc-hmac-sha256"
+_INFO = b"Arcana/camellia-256-cbc-hmac-sha256"
 _IV = 16
 _TAG = 32
 

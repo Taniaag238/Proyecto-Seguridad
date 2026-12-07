@@ -78,7 +78,11 @@ class ReceiverServer:
                 return
             p.send_frame(conn, p.KEY_RESPONSE, pem)
         elif msg_type == p.TRANSFER:
-            packet = TransferPacket.unpack(payload)
+            try:
+                packet = TransferPacket.unpack(payload)
+            except ProtocolError as exc:
+                p.send_frame(conn, p.RESULT, p.encode_result(False, str(exc)))
+                return
             try:
                 ok, message = self._on_packet(packet)
             except Exception:

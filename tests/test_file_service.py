@@ -1,7 +1,7 @@
 import pytest
 
 from src.services import file_service as fs
-from src.utils.exceptions import CipherLinkError
+from src.utils.exceptions import ArcanaError
 
 
 def test_read_file_any_extension(tmp_path):
@@ -11,18 +11,18 @@ def test_read_file_any_extension(tmp_path):
 
 
 def test_read_missing_and_too_large(tmp_path, monkeypatch):
-    with pytest.raises(CipherLinkError):
+    with pytest.raises(ArcanaError):
         fs.read_file(tmp_path / "no.txt")
     p = tmp_path / "a.bin"
     p.write_bytes(b"xx")
     monkeypatch.setattr(fs, "MAX_FILE_BYTES", 1)
-    with pytest.raises(CipherLinkError):
+    with pytest.raises(ArcanaError):
         fs.read_file(p)
 
 
 def test_text_to_message():
     assert fs.text_to_message("hola ñ") == ("mensaje.txt", "hola ñ".encode())
-    with pytest.raises(CipherLinkError):
+    with pytest.raises(ArcanaError):
         fs.text_to_message("   ")
 
 
@@ -34,5 +34,5 @@ def test_save_received_never_overwrites(tmp_path):
 
 
 def test_save_received_blocks_traversal(tmp_path):
-    p = fs.save_received(tmp_path / "in", "../../evil.txt", b"x")
-    assert p.parent == tmp_path / "in"
+    with pytest.raises(ArcanaError):
+        fs.save_received(tmp_path / "in", "../../evil.txt", b"x")

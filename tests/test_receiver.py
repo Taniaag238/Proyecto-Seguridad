@@ -90,3 +90,14 @@ def test_wrong_receiver_key(tmp_path, rx):
 
 def test_public_key_served(rx):
     assert rx.get_public_key(ASYM_RSA).startswith(b"-----BEGIN PUBLIC KEY-----")
+
+
+def test_metadata_filename_tamper(rx):
+    pkt = build(rx)
+    ok, msg = rx.handle_packet(dataclasses.replace(pkt, filename='otro.bin'))
+    assert not ok and 'metadatos' in msg and leftovers(rx) == []
+
+
+def test_missing_metadata_tag(rx):
+    ok, msg = rx.handle_packet(dataclasses.replace(build(rx), metadata_tag=b''))
+    assert not ok and 'metadatos' in msg and leftovers(rx) == []

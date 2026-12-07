@@ -1,3 +1,4 @@
-# Protocolo (borrador)
-
-Pendiente de definir formato binario, framing, límites, intercambio y verificación de llaves, autenticación de metadatos y manejo de errores.
+# Protocolo ARCANA v2
+TCP: cabecera ARCA (4 bytes), versión 2 (1), tipo (1), longitud big-endian (4). Tipos: solicitud de llave (1), respuesta PEM (2), transferencia (3), resultado (4).
+Paquete: identificadores simétrico/asimétrico (1 byte cada uno), longitud de nombre (2), nombre UTF-8, SHA-384 (48), SHA-512 (64), BLAKE2b (64), longitud de contraseña cifrada (2), contraseña cifrada, longitud de mensaje cifrado (8), mensaje cifrado y etiqueta HMAC-SHA256 (32). HMAC sobre el paquete sin etiqueta, con llave independiente derivada de la contraseña mediante HKDF. Se comprueba antes de guardar. Los hashes se verifican en su fase correspondiente para conservar las demostraciones de alteración.
+La huella SHA-256 del DER de la llave pública se compara manualmente por un canal independiente. No hay autenticación del emisor ni protección contra replay; la respuesta TCP tampoco está autenticada. No compatible con v1.

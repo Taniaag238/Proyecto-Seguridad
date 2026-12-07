@@ -59,3 +59,9 @@ def load_private_key(pem: bytes):
         return serialization.load_pem_private_key(pem, password=None)
     except (ValueError, TypeError) as exc:
         raise KeyFormatError("Llave privada inválida") from exc
+
+
+def fingerprint(public_key):
+    import hashlib
+    der = public_key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    return hashlib.sha256(der).hexdigest()

@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from src.crypto.key_manager import public_pem
+from src.crypto.key_manager import public_pem, fingerprint
 from src.models.packet import ASYM_ECC, ASYM_NAMES, ASYM_RSA
 from src.services.sender_service import SenderService
 from src.ui.common import HEADING, Worker, describe_key, set_status
@@ -13,6 +13,7 @@ from src.utils.config import DEFAULT_PORT
 
 
 class ConnectionPage(QWidget):
+    peer_invalidated = Signal()
     peer_ready = Signal(object, object)  # (PeerInfo, SenderService)
 
     def __init__(self):
@@ -30,6 +31,11 @@ class ConnectionPage(QWidget):
         self.button = QPushButton("Conectar y solicitar llave pública")
         button_icon(self.button, "key-dark")
         self.button.setObjectName("primary")
+        self.confirm = QPushButton("Confirmar huella comparada con el receptor")
+        self.confirm.setEnabled(False)
+        self.confirm.clicked.connect(self._confirm_peer)
+        self.fingerprint_label = QLabel("—")
+        self.fingerprint_label.setWordWrap(True)
         self.mac = QLabel("—")
         self.key_info = QLabel("—")
         self.key_pem = QPlainTextEdit()
@@ -54,6 +60,9 @@ class ConnectionPage(QWidget):
         layout.addLayout(form)
         layout.addWidget(self.button)
         layout.addWidget(self.status)
+        layout.addWidget(QLabel("Huella SHA-256 · compara por un canal confiable"))
+        layout.addWidget(self.fingerprint_label)
+        layout.addWidget(self.confirm)
         layout.addWidget(QLabel("Llave pública · formato PEM"))
         layout.addWidget(self.key_pem, 1)
         self.button.clicked.connect(self._connect)
@@ -61,6 +70,9 @@ class ConnectionPage(QWidget):
         self._worker = None
 
     def _connect(self):
+        self.peer_invalidated.emit()
+        self.confirm.setEnabled(False)
+        self.fingerprint_label.setText("—")
         host = self.ip.text().strip()
         if not host:
             set_status(self.status, "Escribe la IP del receptor", False)
@@ -81,7 +93,15 @@ class ConnectionPage(QWidget):
         self.key_pem.setPlainText(public_pem(peer.public_key).decode())
         set_status(self.status, f"Conectado con {peer.host}:{peer.port}", True)
         self.button.setEnabled(True)
-        self.peer_ready.emit(peer, self._service)
+        self._pending_peer = peer
+        self.fingerprint_label.setText(fingerprint(peer.public_key))
+        self.confirm.setEnabled(True)
+        set_status(self.status, "Compara la huella con el receptor antes de confirmar.", None)
+
+    def _confirm_peer(self):
+        self.confirm.setEnabled(False)
+        self.peer_ready.emit(self._pending_peer, self._service)
+        set_status(self.status, "Huella confirmada por el usuario.", True)
 
     def _on_failed(self, message: str):
         set_status(self.status, message, False)
