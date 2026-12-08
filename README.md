@@ -2,6 +2,23 @@
 
 Proyecto académico de Seguridad, desarrollado por un equipo de cuatro integrantes. Aplicación de escritorio Python/PySide6 para transferir mensajes y documentos entre dos equipos mediante TCP y criptografía híbrida. Su objetivo es demostrar confidencialidad, comprobación de integridad y rechazo de transferencias alteradas. No es un producto de seguridad auditado ni debe utilizarse con información sensible real.
 
+## Descarga y ejecución
+
+[Descargar ARCANA v1.0.0 para Windows](https://github.com/Taniaag238/Proyecto-Seguridad/releases/download/v1.0.0/ARCANA-Windows.zip)
+
+### Instrucciones
+
+1. Descargar el archivo `ARCANA-Windows.zip`.
+2. Descomprimir completamente el archivo.
+3. Abrir la carpeta `ARCANA`.
+4. Ejecutar `ARCANA.exe`.
+
+No es necesario instalar Python ni dependencias adicionales.
+
+**Nota:** Windows puede mostrar advertencias de seguridad
+debido a que el ejecutable no cuenta con una firma digital
+comercial.
+
 ## Funcionalidades
 
 - Conexión IPv4, resolución de MAC en LAN y solicitud de llave pública.
